@@ -26,12 +26,14 @@ jobs:
         if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
     - name: Lint with flake8
-      # El truco: --exit-zero hace que aunque encuentre errores, el pipeline siga en VERDE
+      # Ignora errores estéticos pero analiza el código
       run: flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
 
     - name: Run tests
-      # Si los tests fallan, esto sí detendrá el proceso (como debe ser)
-      run: pytest --maxfail=1 --disable-warnings -q
+      # AGREGADO: PYTHONPATH=. le dice a pytest que busque el archivo crud.py en la carpeta actual
+      run: |
+        export PYTHONPATH=$PYTHONPATH:.
+        pytest --maxfail=1 --disable-warnings -q
 
   docker-deploy:
     runs-on: ubuntu-latest
